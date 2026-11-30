@@ -1,0 +1,277 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Presveia Billiards Club | Pool, tournaments and pro shop on Kifisias{% endblock %}
+
+{% block content %}
+
+<!-- HER0 -->
+    <section class="py-5 lamp-glow" aria-labelledby="heroTitle">
+      <div class="container py-lg-5">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-6">
+            <p class="text-warning fw-semibold mb-2"><i class="bi bi-geo-alt-fill"></i> Leof. Kifisias 265</p>
+            <h1 id="heroTitle" class="display-4 fw-bold">Rack up at Presveia</h1>
+            <p class="lead text-body-secondary my-4">Pool tables under good lights, weekly tournaments, and a pro shop with the gear we play with every day.</p>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="shop.html" class="btn btn-primary btn-lg">Browse the shop</a>
+              <a href="tournaments.html" class="btn btn-outline-light btn-lg">See tournaments</a>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <!-- Carousel of our 3 club photos.
+                 carousel-fade = photos fade instead of sliding,
+                 data-bs-ride="carousel" = starts by itself,
+                 data-bs-interval="5000" = next photo every 5 seconds. -->
+            <div id="clubCarousel" class="carousel slide carousel-fade photo overflow-hidden"
+                 data-bs-ride="carousel" data-bs-interval="5000">
+
+              <!-- The small dots at the bottom (one per photo) -->
+              <div class="carousel-indicators">
+                <button type="button" data-bs-target="#clubCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Photo 1"></button>
+                <button type="button" data-bs-target="#clubCarousel" data-bs-slide-to="1" aria-label="Photo 2"></button>
+                <button type="button" data-bs-target="#clubCarousel" data-bs-slide-to="2" aria-label="Photo 3"></button>
+              </div>
+
+              <!-- The photos. ratio-4x3 keeps every slide the same shape;
+                   the focus-* class (style.css) picks which part of each photo is shown. -->
+              <div class="carousel-inner">
+                <div class="carousel-item active">
+                  <div class="ratio ratio-4x3">
+                    <img src="{% static 'img/club-night.jpg' %}" class="hero-img focus-lamps"
+                         alt="Blue-cloth pool tables under fringed lamps at night">
+                  </div>
+                </div>
+                <div class="carousel-item">
+                  <div class="ratio ratio-4x3">
+                    <img src="{% static 'img/club-tables.jpg' %}" class="hero-img focus-room"
+                         alt="The main room at Presveia with players at the turquoise tables">
+                  </div>
+                </div>
+                <div class="carousel-item">
+                  <div class="ratio ratio-4x3">
+                    <img src="{% static 'img/player-shot.jpg' %}" class="hero-img focus-player"
+                         alt="A player leaning over a blue pool table to take a shot under the lamps">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Previous / next arrows -->
+              <button class="carousel-control-prev" type="button" data-bs-target="#clubCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous photo</span>
+              </button>
+              <button class="carousel-control-next" type="button" data-bs-target="#clubCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Next photo</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHOP CATEGORIES -->
+    <section class="py-5" aria-labelledby="categoriesTitle">
+      <div class="container">
+        <h2 id="categoriesTitle" class="fw-bold mb-1">Shop by category</h2>
+        <p class="text-body-secondary mb-4">Everything for your game, picked by people who play here.</p>
+
+        <div class="row row-cols-2 row-cols-lg-4 g-3">
+          <!-- stretched-link makes the whole card clickable -->
+          <article class="col">
+            <div class="card h-100 p-4 position-relative">
+              <span class="ball rounded-circle bg-warning d-flex align-items-center justify-content-center"><span class="rounded-circle bg-white text-dark fw-bold d-flex align-items-center justify-content-center">1</span></span>
+              <h3 class="h5 mt-3 mb-1"><a href="shop.html" class="stretched-link link-light text-decoration-none">Cues</a></h3>
+              <p class="small text-body-secondary mb-0">Pool, snooker, break &amp; jump</p>
+            </div>
+          </article>
+          <article class="col">
+            <div class="card h-100 p-4 position-relative">
+              <span class="ball rounded-circle bg-primary d-flex align-items-center justify-content-center"><span class="rounded-circle bg-white text-dark fw-bold d-flex align-items-center justify-content-center">2</span></span>
+              <h3 class="h5 mt-3 mb-1"><a href="shop.html" class="stretched-link link-light text-decoration-none">Balls</a></h3>
+              <p class="small text-body-secondary mb-0">Full sets and training balls</p>
+            </div>
+          </article>
+          <article class="col">
+            <div class="card h-100 p-4 position-relative">
+              <span class="ball rounded-circle bg-danger d-flex align-items-center justify-content-center"><span class="rounded-circle bg-white text-dark fw-bold d-flex align-items-center justify-content-center">3</span></span>
+              <h3 class="h5 mt-3 mb-1"><a href="shop.html" class="stretched-link link-light text-decoration-none">Accessories</a></h3>
+              <p class="small text-body-secondary mb-0">Chalk, gloves, cases, tips</p>
+            </div>
+          </article>
+          <article class="col">
+            <div class="card h-100 p-4 position-relative">
+              <span class="ball rounded-circle bg-black border border-secondary d-flex align-items-center justify-content-center"><span class="rounded-circle bg-white text-dark fw-bold d-flex align-items-center justify-content-center">8</span></span>
+              <h3 class="h5 mt-3 mb-1"><a href="shop.html" class="stretched-link link-light text-decoration-none">Tables &amp; room</a></h3>
+              <p class="small text-body-secondary mb-0">Tables, racks and cloth</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!--FEATURED PRODUCTS -->
+    <section class="py-5" aria-labelledby="featuredTitle">
+      <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+          <div>
+            <h2 id="featuredTitle" class="fw-bold mb-1">On our tables</h2>
+            <p class="text-body-secondary mb-0">The cues, balls and chalk our members use every night.</p>
+          </div>
+          <a href="shop.html" class="link-light">View all products <i class="bi bi-arrow-right"></i></a>
+        </div>
+
+        <div class="row row-cols-2 row-cols-lg-4 g-3">
+          <article class="col">
+            <div class="card h-100 position-relative">
+              <img src="{% static 'img/products/cue-kestrel-k2.svg' %}" class="card-img-top" alt="Kestrel K2 pool cue">
+              <div class="card-body d-flex flex-column">
+                <p class="small text-body-secondary mb-1">Kestrel</p>
+                <h3 class="h6"><a href="product.html" class="stretched-link link-light text-decoration-none">K2 Pool Cue</a></h3>
+                <p class="small mb-3"><i class="bi bi-star-fill text-warning"></i> 4.6</p>
+                <p class="fs-5 fw-bold mt-auto mb-0">&euro;189</p>
+              </div>
+            </div>
+          </article>
+          <article class="col">
+            <div class="card h-100 position-relative">
+              <img src="{% static 'img/products/cue-heritage.svg' %}" class="card-img-top" alt="Thorn and Rail Heritage pool cue">
+              <div class="card-body d-flex flex-column">
+                <p class="small text-body-secondary mb-1">Thorn &amp; Rail</p>
+                <h3 class="h6"><a href="product.html" class="stretched-link link-light text-decoration-none">Heritage Pool Cue</a></h3>
+                <p class="small mb-3"><i class="bi bi-star-fill text-warning"></i> 4.8</p>
+                <p class="fs-5 fw-bold mt-auto mb-0">&euro;345</p>
+              </div>
+            </div>
+          </article>
+          <article class="col">
+            <div class="card h-100 position-relative">
+              <img src="{% static 'img/products/balls-tournament.svg' %}" class="card-img-top" alt="Tournament pool ball set racked in a triangle">
+              <div class="card-body d-flex flex-column">
+                <p class="small text-body-secondary mb-1">Kestrel</p>
+                <h3 class="h6"><a href="product.html" class="stretched-link link-light text-decoration-none">Tournament Ball Set</a></h3>
+                <p class="small mb-3"><i class="bi bi-star-fill text-warning"></i> 4.8</p>
+                <p class="fs-5 fw-bold mt-auto mb-0">&euro;159</p>
+              </div>
+            </div>
+          </article>
+          <article class="col">
+            <div class="card h-100 position-relative">
+              <img src="{% static 'img/products/chalk-blue.svg' %}" class="card-img-top" alt="Blue cube of billiard chalk">
+              <div class="card-body d-flex flex-column">
+                <p class="small text-body-secondary mb-1">Blue Diamond</p>
+                <h3 class="h6"><a href="product.html" class="stretched-link link-light text-decoration-none">Chalk (12 pack)</a></h3>
+                <p class="small mb-3"><i class="bi bi-star-fill text-warning"></i> 4.6</p>
+                <p class="fs-5 fw-bold mt-auto mb-0">&euro;14</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOURNAMENTS -->
+    <section class="py-5 lamp-glow" aria-labelledby="tournamentsTitle">
+      <div class="container">
+        <div class="table-stage">
+          <!-- Photo of the table: only on large screens (d-none d-lg-block) -->
+          <img src="{% static 'img/tournament-table.jpg' %}" class="d-none d-lg-block w-100 photo"
+               alt="" width="1392" height="742">
+
+          <!-- On large screens this box sits on the table's cloth (see style.css) -->
+          <div class="table-content">
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+              <div>
+                <h2 id="tournamentsTitle" class="fw-bold text-white mb-0">Upcoming tournaments</h2>
+                <p class="text-white-50 small mb-0">Entry is paid at the bar on the night.</p>
+              </div>
+              <a href="tournaments.html" class="btn btn-light btn-sm">All tournaments</a>
+            </div>
+
+            <div class="row row-cols-1 row-cols-md-3 g-3">
+              <article class="col">
+                <div class="card h-100 bg-black bg-opacity-50 border-0">
+                  <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                      <span class="badge text-bg-light">8-ball</span>
+                      <span class="badge text-bg-success">12 places left</span>
+                    </div>
+                    <h3 class="h6 fw-bold mb-2">Friday 8-Ball Open</h3>
+                    <p class="small mb-1"><i class="bi bi-calendar-event"></i> Fri 27 Nov, 20:00</p>
+                    <p class="small fw-bold mb-0">&euro;15 entry</p>
+                  </div>
+                </div>
+              </article>
+              <article class="col">
+                <div class="card h-100 bg-black bg-opacity-50 border-0">
+                  <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                      <span class="badge text-bg-light">9-ball</span>
+                      <span class="badge text-bg-warning">5 places left</span>
+                    </div>
+                    <h3 class="h6 fw-bold mb-2">9-Ball Winter Cup</h3>
+                    <p class="small mb-1"><i class="bi bi-calendar-event"></i> Sat 5 Dec, 16:00</p>
+                    <p class="small fw-bold mb-0">&euro;25 entry</p>
+                  </div>
+                </div>
+              </article>
+              <article class="col">
+                <div class="card h-100 bg-black bg-opacity-50 border-0">
+                  <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                      <span class="badge text-bg-light">8-ball</span>
+                      <span class="badge text-bg-success">20 places left</span>
+                    </div>
+                    <h3 class="h6 fw-bold mb-2">Beginners' 8-Ball</h3>
+                    <p class="small mb-1"><i class="bi bi-calendar-event"></i> Wed 16 Dec, 19:00</p>
+                    <p class="small fw-bold mb-0">&euro;10 entry</p>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISIT US: info + map -->
+    <section class="py-5" aria-labelledby="visitTitle">
+      <div class="container">
+        <div class="row g-4 g-lg-5 align-items-center">
+          <div class="col-lg-4">
+            <h2 id="visitTitle" class="fw-bold">Come and play</h2>
+            <p class="text-body-secondary">Walk in or book a table ahead. Cues are on the wall and chalk is on the rail.</p>
+
+            <h3 class="h6 text-warning mt-4">Opening hours</h3>
+            <ul class="list-group list-group-flush mb-4">
+              <li class="list-group-item bg-transparent d-flex justify-content-between px-0"><span>Mon – Thu</span><span>16:00 – 02:00</span></li>
+              <li class="list-group-item bg-transparent d-flex justify-content-between px-0"><span>Fri – Sat</span><span>14:00 – 03:00</span></li>
+              <li class="list-group-item bg-transparent d-flex justify-content-between px-0"><span>Sunday</span><span>14:00 – 00:00</span></li>
+            </ul>
+
+            <h3 class="h6 text-warning">Prices</h3>
+            <ul class="list-group list-group-flush mb-4">
+              <li class="list-group-item bg-transparent d-flex justify-content-between px-0"><span>Pool, per hour</span><span>&euro;8</span></li>
+              <li class="list-group-item bg-transparent d-flex justify-content-between px-0"><span>Cue hire</span><span>Free</span></li>
+            </ul>
+
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=Leof.+Kifisias+265" class="btn btn-primary" target="_blank" rel="noopener">
+              <i class="bi bi-map"></i> Get directions
+            </a>
+          </div>
+
+          <div class="col-lg-8">
+            <!-- Google Map of the club. ratio-16x9 makes the iframe resize with the screen;
+                 title describes the map for screen readers; loading="lazy" loads it only when scrolled to. -->
+            <div class="ratio ratio-16x9 photo overflow-hidden">
+              <iframe src="https://www.google.com/maps?q=Leof.+Kifisias+265,+Athens&amp;output=embed"
+                      title="Map showing Presveia Billiards Club at Leof. Kifisias 265"
+                      loading="lazy" allowfullscreen></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+{% endblock %}

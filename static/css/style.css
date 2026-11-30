@@ -1,0 +1,84 @@
+/* ==========================================================
+This file adds:
+  1. the dark page with a warm lamp glow
+  2. photo sizes
+  3. the tournaments section laid on a real pool-table photo
+   ========================================================== */
+
+:root {
+  --club-black: #0e1013;   /* page background: the club with the lights low */
+}
+
+body {
+  background-color: var(--club-black);
+}
+
+/* A soft circle of warm light at the top of a section, like a table lamp. */
+.lamp-glow {
+  background-image: radial-gradient(ellipse 55% 60% at 50% 0%, rgba(255, 214, 150, 0.09), transparent 70%);
+}
+
+/* ---------- Photos ---------- */
+.photo {
+  border-radius: 1rem;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+}
+
+/* Category badges: numbered billiard balls */
+.ball {
+  width: 3.25rem;
+  height: 3.25rem;
+  box-shadow: inset -4px -5px 0 rgba(0, 0, 0, 0.25);
+}
+.ball span {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+/* ---------- Tournaments on the pool table ----------
+   Phones and tablets: the cards sit on plain blue cloth.
+   Large screens: we show the photo of a real table and place the cards
+   on its cloth. The percentages below are where the cloth is in the photo. */
+.table-content {
+  background: #1b5496 url("../img/felt.jpg");
+  border-radius: 1rem;
+  padding: 1.5rem;
+}
+
+@media (min-width: 992px) {
+  .table-stage {
+    position: relative;
+  }
+  .table-content {
+    position: absolute;
+    top: 13%;
+    bottom: 21%;
+    left: 12%;
+    right: 13%;
+    background: none;            /* the photo's cloth shows through */
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+/* ---------- Hero carousel ---------- */
+/* Each photo fills its 4:3 box and is cropped (not stretched). */
+.hero-img {
+  object-fit: cover;
+}
+/* object-position chooses which part of each photo stays in view */
+.focus-lamps  { object-position: 50% 55%; }  /* club-night: lamps + table */
+.focus-room   { object-position: 40% 50%; }  /* club-tables: the main room */
+.focus-player { object-position: 28% 60%; }  /* player-shot: the player */
+
+/* In dark mode Bootstrap turns the arrows and dots black;
+   keep them white so they show up on the photos. */
+#clubCarousel .carousel-control-prev-icon,
+#clubCarousel .carousel-control-next-icon {
+  filter: none;
+}
+#clubCarousel .carousel-indicators [data-bs-target] {
+  background-color: #fff;
+}

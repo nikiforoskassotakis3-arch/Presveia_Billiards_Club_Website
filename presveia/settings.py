@@ -124,6 +124,11 @@ USE_TZ = True
 STATIC_URL = 'static/'
 # Where Django finds our CSS and images during development
 STATICFILES_DIRS = [BASE_DIR / "static"]
+
+# Uploaded files (product images): where they are saved and their web address
+MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_URL = "media/"
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 

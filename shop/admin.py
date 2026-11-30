@@ -1,3 +1,14 @@
 from django.contrib import admin
+from .models import Category, Item
 
-# Register your models here.
+
+@admin.register(Category)
+class CategoryAdmin(admin.ModelAdmin):
+    list_display = ("name", "parent")      # columns in the list page
+
+
+@admin.register(Item)
+class ItemAdmin(admin.ModelAdmin):
+    list_display = ("name", "brand", "category", "price")
+    list_filter = ("category", "brand")    # filter box on the right
+    search_fields = ("name", "brand")      # search box at the top

@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+
+{% block title %}Shop – Presveia Billiards Club{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <h1 class="fw-bold mb-4">Shop</h1>
+
+  <div class="row g-4">
+    {% for category in categories %}
+      <div class="col-sm-6 col-lg-3">
+        <div class="card h-100">
+          <div class="card-body">
+            <h2 class="h5">{{ category.name }}</h2>
+            <!-- children = the sub-categories (related_name in models.py) -->
+            <p class="text-body-secondary small mb-0">{{ category.children.count }} sub-categories</p>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p>No categories yet.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

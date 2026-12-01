@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ category.name }} – Presveia Billiards Club{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+
+  <!-- Breadcrumb: shows where we are and links back up -->
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'category_list' %}">Shop</a></li>
+      {% if category.parent %}
+        <li class="breadcrumb-item"><a href="{% url 'category_detail' category.parent.pk %}">{{ category.parent.name }}</a></li>
+      {% endif %}
+      <li class="breadcrumb-item active" aria-current="page">{{ category.name }}</li>
+    </ol>
+  </nav>
+
+  <h1 class="fw-bold mb-4">{{ category.name }}</h1>
+
+  <!-- Sub-categories (only shown if this category has any) -->
+  {% if subcategories %}
+    <h2 class="h5 mb-3">Sub-categories</h2>
+    <div class="d-flex flex-wrap gap-2 mb-5">
+      {% for sub in subcategories %}
+        <a href="{% url 'category_detail' sub.pk %}" class="btn btn-outline-light">{{ sub.name }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Items in this category -->
+  <h2 class="h5 mb-3">Products</h2>
+  <div class="row g-4">
+    {% for item in items %}
+      <div class="col-sm-6 col-lg-3">
+        <div class="card h-100">
+          {% if item.image %}
+            <!-- item.image.url = uploaded file in media/items/ (not static) -->
+            <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.name }}">
+          {% endif %}
+          <div class="card-body">
+            <h3 class="h6 mb-1">{{ item.name }}</h3>
+            <p class="text-body-secondary small mb-2">{{ item.brand }}</p>
+            <p class="fw-bold mb-0">€{{ item.price }}</p>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-body-secondary">No products in this category yet.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

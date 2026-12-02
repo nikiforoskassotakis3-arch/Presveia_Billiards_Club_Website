@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ item.name }} – Presveia Billiards Club{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+
+  <!-- Breadcrumb: Shop › (parent category) › category › item -->
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'category_list' %}">Shop</a></li>
+      {% if item.category.parent %}
+        <li class="breadcrumb-item"><a href="{% url 'category_detail' item.category.parent.slug %}">{{ item.category.parent.name }}</a></li>
+      {% endif %}
+      <li class="breadcrumb-item"><a href="{% url 'category_detail' item.category.slug %}">{{ item.category.name }}</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ item.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-5">
+    <!-- Left: photo (only if one was uploaded) -->
+    <div class="col-md-6">
+      {% if item.image %}
+        <img src="{{ item.image.url }}" class="img-fluid rounded" alt="{{ item.name }}">
+      {% else %}
+        <div class="bg-body-tertiary rounded p-5 text-center text-body-secondary">No photo yet</div>
+      {% endif %}
+    </div>
+
+    <!-- Right: details -->
+    <div class="col-md-6">
+      <h1 class="fw-bold">{{ item.name }}</h1>
+      <p class="text-body-secondary mb-2">{{ item.brand }}</p>
+      <p class="fs-3 fw-bold">€{{ item.price }}</p>
+      <!-- linebreaks: turns new lines in the description into paragraphs -->
+      {{ item.description|linebreaks }}
+    </div>
+  </div>
+</section>
+{% endblock %}

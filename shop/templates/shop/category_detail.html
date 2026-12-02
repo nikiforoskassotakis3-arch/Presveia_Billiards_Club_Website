@@ -10,7 +10,7 @@
     <ol class="breadcrumb">
       <li class="breadcrumb-item"><a href="{% url 'category_list' %}">Shop</a></li>
       {% if category.parent %}
-        <li class="breadcrumb-item"><a href="{% url 'category_detail' category.parent.pk %}">{{ category.parent.name }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'category_detail' category.parent.slug %}">{{ category.parent.name }}</a></li>
       {% endif %}
       <li class="breadcrumb-item active" aria-current="page">{{ category.name }}</li>
     </ol>
@@ -23,7 +23,7 @@
     <h2 class="h5 mb-3">Sub-categories</h2>
     <div class="d-flex flex-wrap gap-2 mb-5">
       {% for sub in subcategories %}
-        <a href="{% url 'category_detail' sub.pk %}" class="btn btn-outline-light">{{ sub.name }}</a>
+        <a href="{% url 'category_detail' sub.slug %}" class="btn btn-outline-light">{{ sub.name }}</a>
       {% endfor %}
     </div>
   {% endif %}
@@ -39,7 +39,7 @@
             <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.name }}">
           {% endif %}
           <div class="card-body">
-            <h3 class="h6 mb-1">{{ item.name }}</h3>
+            <h3 class="h6 mb-1"><a href="{% url 'item_detail' item.slug %}" class="stretched-link link-light text-decoration-none">{{ item.name }}</a></h3>
             <p class="text-body-secondary small mb-2">{{ item.brand }}</p>
             <p class="fw-bold mb-0">€{{ item.price }}</p>
           </div>

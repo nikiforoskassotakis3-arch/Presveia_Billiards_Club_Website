@@ -15,8 +15,8 @@
 <body>
 
   
-  <header>
-    <nav class="navbar navbar-expand-lg bg-black sticky-top border-bottom border-secondary-subtle" aria-label="Main navigation">
+  <header class="sticky-top">
+    <nav class="navbar navbar-expand-lg bg-black border-bottom border-secondary-subtle" aria-label="Main navigation">
       <div class="container">
                <!-- Logo always goes back to the home page -->
         <a class="navbar-brand fw-bold" href="{% url 'home' %}">
@@ -28,12 +28,16 @@
         </button>
         <div class="collapse navbar-collapse" id="mainNav">
           <ul class="navbar-nav ms-auto">
-            <!--  ask Django for the address of the URL home -->
             <li class="nav-item"><a class="nav-link active" href="{% url 'home' %}" aria-current="page">Home</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'category_list' %}">Shop</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'home' %}#tournamentsTitle">Tournaments</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'home' %}#visitTitle">The club</a></li>
           </ul>
+          <!-- Search box: sends ?q to the search page -->
+          <form class="d-flex mt-2 mt-lg-0 ms-lg-3" role="search" method="get" action="{% url 'search' %}">
+            <input class="form-control form-control-sm me-2" type="search" name="q" placeholder="Search products" aria-label="Search products">
+            <button class="btn btn-outline-light btn-sm" type="submit"><i class="bi bi-search"></i></button>
+          </form>
         </div>
       </div>
     </nav>
@@ -52,7 +56,7 @@
     </div>
   </footer>
 
-  <!-- Bootstrap JavaScript: needed for the mobile menu -->
+  <!-- Bootstrap JavaScript for mobile menu -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

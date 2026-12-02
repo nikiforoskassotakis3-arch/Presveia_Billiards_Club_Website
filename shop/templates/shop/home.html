@@ -14,8 +14,8 @@
             <h1 id="heroTitle" class="display-4 fw-bold">Rack up at Presveia</h1>
             <p class="lead text-body-secondary my-4">Pool tables under good lights, weekly tournaments, and a pro shop with the gear we play with every day.</p>
             <div class="d-flex flex-wrap gap-2">
-              <a href="shop.html" class="btn btn-primary btn-lg">Browse the shop</a>
-              <a href="tournaments.html" class="btn btn-outline-light btn-lg">See tournaments</a>
+              <a href="{% url 'category_list' %}" class="btn btn-primary btn-lg">Browse the shop</a>
+              <a href="{% url 'home' %}#tournamentsTitle" class="btn btn-outline-light btn-lg">See tournaments</a>
             </div>
           </div>
           <div class="col-lg-6">
@@ -82,28 +82,28 @@
           <article class="col">
             <div class="card h-100 p-4 position-relative">
               <span class="ball rounded-circle bg-warning d-flex align-items-center justify-content-center"><span class="rounded-circle bg-white text-dark fw-bold d-flex align-items-center justify-content-center">1</span></span>
-              <h3 class="h5 mt-3 mb-1"><a href="shop.html" class="stretched-link link-light text-decoration-none">Cues</a></h3>
+              <h3 class="h5 mt-3 mb-1"><a href="{% url 'category_list' %}" class="stretched-link link-light text-decoration-none">Cues</a></h3>
               <p class="small text-body-secondary mb-0">Pool, snooker, break &amp; jump</p>
             </div>
           </article>
           <article class="col">
             <div class="card h-100 p-4 position-relative">
               <span class="ball rounded-circle bg-primary d-flex align-items-center justify-content-center"><span class="rounded-circle bg-white text-dark fw-bold d-flex align-items-center justify-content-center">2</span></span>
-              <h3 class="h5 mt-3 mb-1"><a href="shop.html" class="stretched-link link-light text-decoration-none">Balls</a></h3>
+              <h3 class="h5 mt-3 mb-1"><a href="{% url 'category_list' %}" class="stretched-link link-light text-decoration-none">Balls</a></h3>
               <p class="small text-body-secondary mb-0">Full sets and training balls</p>
             </div>
           </article>
           <article class="col">
             <div class="card h-100 p-4 position-relative">
               <span class="ball rounded-circle bg-danger d-flex align-items-center justify-content-center"><span class="rounded-circle bg-white text-dark fw-bold d-flex align-items-center justify-content-center">3</span></span>
-              <h3 class="h5 mt-3 mb-1"><a href="shop.html" class="stretched-link link-light text-decoration-none">Accessories</a></h3>
+              <h3 class="h5 mt-3 mb-1"><a href="{% url 'category_list' %}" class="stretched-link link-light text-decoration-none">Accessories</a></h3>
               <p class="small text-body-secondary mb-0">Chalk, gloves, cases, tips</p>
             </div>
           </article>
           <article class="col">
             <div class="card h-100 p-4 position-relative">
               <span class="ball rounded-circle bg-black border border-secondary d-flex align-items-center justify-content-center"><span class="rounded-circle bg-white text-dark fw-bold d-flex align-items-center justify-content-center">8</span></span>
-              <h3 class="h5 mt-3 mb-1"><a href="shop.html" class="stretched-link link-light text-decoration-none">Tables &amp; room</a></h3>
+              <h3 class="h5 mt-3 mb-1"><a href="{% url 'category_list' %}" class="stretched-link link-light text-decoration-none">Tables &amp; room</a></h3>
               <p class="small text-body-secondary mb-0">Tables, racks and cloth</p>
             </div>
           </article>
@@ -119,7 +119,7 @@
             <h2 id="featuredTitle" class="fw-bold mb-1">On our tables</h2>
             <p class="text-body-secondary mb-0">The cues, balls and chalk our members use every night.</p>
           </div>
-          <a href="shop.html" class="link-light">View all products <i class="bi bi-arrow-right"></i></a>
+          <a href="{% url 'category_list' %}" class="link-light">View all products <i class="bi bi-arrow-right"></i></a>
         </div>
 
         <div class="row row-cols-2 row-cols-lg-4 g-3">
@@ -128,7 +128,7 @@
               <img src="{% static 'img/products/cue-kestrel-k2.svg' %}" class="card-img-top" alt="Kestrel K2 pool cue">
               <div class="card-body d-flex flex-column">
                 <p class="small text-body-secondary mb-1">Kestrel</p>
-                <h3 class="h6"><a href="product.html" class="stretched-link link-light text-decoration-none">K2 Pool Cue</a></h3>
+                <a href="{% url 'item_detail' 'k2-pool-cue' %}" class="stretched-link link-light text-decoration-none">K2 Pool Cue</a>
                 <p class="small mb-3"><i class="bi bi-star-fill text-warning"></i> 4.6</p>
                 <p class="fs-5 fw-bold mt-auto mb-0">&euro;189</p>
               </div>
@@ -139,7 +139,7 @@
               <img src="{% static 'img/products/cue-heritage.svg' %}" class="card-img-top" alt="Thorn and Rail Heritage pool cue">
               <div class="card-body d-flex flex-column">
                 <p class="small text-body-secondary mb-1">Thorn &amp; Rail</p>
-                <h3 class="h6"><a href="product.html" class="stretched-link link-light text-decoration-none">Heritage Pool Cue</a></h3>
+                <h3 class="h6"><a href="{% url 'category_list' %}" class="stretched-link link-light text-decoration-none">Heritage Pool Cue</a></h3>
                 <p class="small mb-3"><i class="bi bi-star-fill text-warning"></i> 4.8</p>
                 <p class="fs-5 fw-bold mt-auto mb-0">&euro;345</p>
               </div>
@@ -150,7 +150,7 @@
               <img src="{% static 'img/products/balls-tournament.svg' %}" class="card-img-top" alt="Tournament pool ball set racked in a triangle">
               <div class="card-body d-flex flex-column">
                 <p class="small text-body-secondary mb-1">Kestrel</p>
-                <h3 class="h6"><a href="product.html" class="stretched-link link-light text-decoration-none">Tournament Ball Set</a></h3>
+                <h3 class="h6"><a href="{% url 'category_list' %}" class="stretched-link link-light text-decoration-none">Tournament Ball Set</a></h3>
                 <p class="small mb-3"><i class="bi bi-star-fill text-warning"></i> 4.8</p>
                 <p class="fs-5 fw-bold mt-auto mb-0">&euro;159</p>
               </div>
@@ -161,7 +161,7 @@
               <img src="{% static 'img/products/chalk-blue.svg' %}" class="card-img-top" alt="Blue cube of billiard chalk">
               <div class="card-body d-flex flex-column">
                 <p class="small text-body-secondary mb-1">Blue Diamond</p>
-                <h3 class="h6"><a href="product.html" class="stretched-link link-light text-decoration-none">Chalk (12 pack)</a></h3>
+                <h3 class="h6"><a href="{% url 'category_list' %}" class="stretched-link link-light text-decoration-none">Chalk (12 pack)</a></h3>
                 <p class="small mb-3"><i class="bi bi-star-fill text-warning"></i> 4.6</p>
                 <p class="fs-5 fw-bold mt-auto mb-0">&euro;14</p>
               </div>
@@ -186,7 +186,7 @@
                 <h2 id="tournamentsTitle" class="fw-bold text-white mb-0">Upcoming tournaments</h2>
                 <p class="text-white-50 small mb-0">Entry is paid at the bar on the night.</p>
               </div>
-              <a href="tournaments.html" class="btn btn-light btn-sm">All tournaments</a>
+              <a href="{% url 'home' %}#tournamentsTitle" class="btn btn-light btn-sm">All tournaments</a>
             </div>
 
             <div class="row row-cols-1 row-cols-md-3 g-3">

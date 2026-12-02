@@ -5,6 +5,10 @@ This file adds:
   3. the tournaments section laid on a real pool-table photo
    ========================================================== */
 
+html {
+  scroll-padding-top: 4.5rem;
+}
+
 :root {
   --club-black: #0e1013;   /* page background: the club with the lights low */
 }

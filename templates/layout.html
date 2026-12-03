@@ -38,12 +38,31 @@
             <input class="form-control form-control-sm me-2" type="search" name="q" placeholder="Search products" aria-label="Search products">
             <button class="btn btn-outline-light btn-sm" type="submit"><i class="bi bi-search"></i></button>
           </form>
+             {% if user.is_authenticated %}
+            <span class="navbar-text ms-lg-3 me-2">Hi, {{ user.username }}</span>
+            <!-- Logout must be a POST form in Django 5 -->
+            <form method="post" action="{% url 'logout' %}" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-light btn-sm">Log out</button>
+            </form>
+          {% else %}
+            <a href="{% url 'login' %}" class="btn btn-outline-light btn-sm ms-lg-3 me-2 mt-2 mt-lg-0">Log in</a>
+            <a href="{% url 'register' %}" class="btn btn-primary btn-sm mt-2 mt-lg-0">Register</a>
+          {% endif %}
         </div>
       </div>
     </nav>
   </header>
 
   <main>
+      {% for message in messages %}
+    <div class="container mt-3">
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    </div>
+  {% endfor %}
   {% block content %}{% endblock %}
   </main>
 

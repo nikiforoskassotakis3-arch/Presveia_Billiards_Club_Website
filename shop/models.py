@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 
@@ -34,3 +35,29 @@ class Item(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class ItemView(models.Model):
+    """One visit to an item page."""
+    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="views")
+    # Empty for visitors who are not logged in
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+    )
+    viewed_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.item} at {self.viewed_at:%d/%m/%Y %H:%M}"
+
+
+class SearchTerm(models.Model):
+    """One search made in the shop."""
+    term = models.CharField(max_length=200)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+    )
+    results = models.PositiveIntegerField(default=0)   # how many items were found
+    searched_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.term

@@ -2,7 +2,7 @@ from decimal import Decimal, InvalidOperation
 
 from django.db.models import Q
 from django.shortcuts import render, get_object_or_404
-from .models import Category, Item
+from .models import Category, Item, ItemView, SearchTerm
 
 
 def home(request):
@@ -30,8 +30,12 @@ def category_detail(request, slug):
 
 def item_detail(request, slug):
     item = get_object_or_404(Item, slug=slug)
+    # Record this visit. is_authenticated = True only for logged-in users.
+    ItemView.objects.create(
+        item=item,
+        user=request.user if request.user.is_authenticated else None,
+    )
     return render(request, "shop/item_detail.html", {"item": item})
-
 
 def to_decimal(text):
     # Turns "150" into Decimal("150"). Returns None if the box was empty or not a number.
@@ -60,6 +64,13 @@ def search(request):
     if max_price is not None:
         items = items.filter(price__lte=max_price)   # lte = less than or equal
     items = items.order_by("name")
+        # Record the search (only when words were typed, not for filter-only searches)
+    if query:
+        SearchTerm.objects.create(
+            term=query,
+            user=request.user if request.user.is_authenticated else None,
+            results=items.count(),
+        )
 
     brands = Item.objects.values_list("brand", flat=True).distinct().order_by("brand")
 

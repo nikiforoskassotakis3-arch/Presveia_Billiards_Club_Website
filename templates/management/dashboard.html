@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+
+{% block title %}Management – Presveia Billiards Club{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <h1 class="fw-bold mb-1">Management</h1>
+  <p class="text-body-secondary mb-4">Logged in as {{ user.username }} ({{ role_name }})</p>
+  <div class="row g-3">
+    <div class="col-6 col-md"><div class="card text-center"><div class="card-body"><div class="h3 mb-0">{{ item_count }}</div><small>Products</small></div></div></div>
+    <div class="col-6 col-md"><div class="card text-center"><div class="card-body"><div class="h3 mb-0">{{ category_count }}</div><small>Categories</small></div></div></div>
+    <div class="col-6 col-md"><div class="card text-center"><div class="card-body"><div class="h3 mb-0">{{ view_count }}</div><small>Product views</small></div></div></div>
+    <div class="col-6 col-md"><div class="card text-center"><div class="card-body"><div class="h3 mb-0">{{ search_count }}</div><small>Searches</small></div></div></div>
+    <div class="col-6 col-md"><div class="card text-center"><div class="card-body"><div class="h3 mb-0">{{ user_count }}</div><small>Users</small></div></div></div>
+  </div>
+  {% if is_admin_user %}
+    <a href="{% url 'user_list' %}" class="btn btn-outline-light mt-4">Manage users</a>
+  {% endif %}
+</section>
+{% endblock %}

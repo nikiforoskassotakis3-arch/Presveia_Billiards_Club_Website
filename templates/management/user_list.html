@@ -1,0 +1,32 @@
+{% extends "layout.html" %}
+
+{% block title %}Users – Presveia Billiards Club{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Management</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Users</li>
+    </ol>
+  </nav>
+  <h1 class="fw-bold mb-4">Users</h1>
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr><th>Username</th><th>Email</th><th>Role</th><th>Joined</th></tr>
+      </thead>
+      <tbody>
+        {% for u, role in rows %}
+          <tr>
+            <td>{{ u.username }}</td>
+            <td>{{ u.email|default:"-" }}</td>
+            <td>{{ role }}</td>
+            <td>{{ u.date_joined|date:"d/m/Y" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

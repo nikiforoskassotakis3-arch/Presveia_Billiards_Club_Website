@@ -39,7 +39,10 @@
             <button class="btn btn-outline-light btn-sm" type="submit"><i class="bi bi-search"></i></button>
           </form>
              {% if user.is_authenticated %}
-            <span class="navbar-text ms-lg-3 me-2">Hi, {{ user.username }}</span>
+            {% if is_power_user %}
+              <a href="{% url 'dashboard' %}" class="btn btn-outline-warning btn-sm ms-lg-3 mt-2 mt-lg-0">Manage</a>
+            {% endif %}
+            <a href="{% url 'profile' %}" class="navbar-text ms-lg-3 me-2 link-light">Hi, {{ user.username }}</a>
             <!-- Logout must be a POST form in Django 5 -->
             <form method="post" action="{% url 'logout' %}" class="d-inline">
               {% csrf_token %}

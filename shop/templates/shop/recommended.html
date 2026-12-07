@@ -1,0 +1,28 @@
+<!-- Recommended items: used on the home page and the item page -->
+{% if recommended %}
+<section class="py-5" aria-labelledby="recommendedTitle">
+  <div class="container">
+    <h2 id="recommendedTitle" class="fw-bold mb-1">Recommended for you</h2>
+    <p class="text-body-secondary mb-4">Based on the products you looked at and rated.</p>
+    <div class="row g-4">
+      {% for item in recommended %}
+        <div class="col-sm-6 col-lg-3">
+          <div class="card h-100">
+            {% if item.image %}
+              <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.name }}">
+            {% endif %}
+            <div class="card-body">
+              <h3 class="h6 mb-1"><a href="{% url 'item_detail' item.slug %}" class="stretched-link link-light text-decoration-none">{{ item.name }}</a></h3>
+              <p class="text-body-secondary small mb-2">{{ item.brand }}</p>
+              <p class="fw-bold mb-1">€{{ item.price }}</p>
+              {% if item.avg_rating %}
+                <p class="small mb-0"><i class="bi bi-star-fill text-warning"></i> {{ item.avg_rating|floatformat:1 }}/5</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}

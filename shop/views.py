@@ -3,15 +3,38 @@ from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.db.models import Avg, Count, Q
+from django.db.models import Avg, Count, F, Q
 from django.http import JsonResponse
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.decorators.http import require_POST
 from .models import Category, Item, ItemView, SearchTerm, Order, OrderItem, Rating
 
 
+def recommend_items(user, limit=4):
+    """Items from the categories the user viewed or rated, best-rated first,
+    without the items the user has already viewed."""
+    if not user.is_authenticated:
+        return []
+    viewed_ids = ItemView.objects.filter(user=user).values_list("item_id", flat=True)
+    rated_ids = Rating.objects.filter(user=user).values_list("item_id", flat=True)
+    category_ids = Item.objects.filter(
+        Q(id__in=viewed_ids) | Q(id__in=rated_ids)
+    ).values_list("category_id", flat=True)
+
+    # annotate: the database adds the average rating and the number of views to each item
+    items = (
+        Item.objects.filter(category_id__in=category_ids)
+        .exclude(id__in=viewed_ids)
+        .annotate(avg_rating=Avg("ratings__score"), view_count=Count("views", distinct=True))
+        .order_by(F("avg_rating").desc(nulls_last=True), "-view_count", "name")
+    )
+    return items[:limit]
+
+
 def home(request):
-    return render(request, "shop/home.html")
+    return render(request, "shop/home.html", {
+        "recommended": recommend_items(request.user),
+    })
 
 
 def category_list(request):
@@ -54,6 +77,7 @@ def item_detail(request, slug):
         "count": stats["count"],
         "your_score": your_score,
         "stars": [1, 2, 3, 4, 5],
+        "recommended": recommend_items(request.user),
     })
 
 def to_decimal(text):

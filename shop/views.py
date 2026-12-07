@@ -3,10 +3,11 @@ from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Avg, Count, Q
+from django.http import JsonResponse
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.decorators.http import require_POST
-from .models import Category, Item, ItemView, SearchTerm, Order, OrderItem
+from .models import Category, Item, ItemView, SearchTerm, Order, OrderItem, Rating
 
 
 def home(request):
@@ -39,7 +40,21 @@ def item_detail(request, slug):
         item=item,
         user=request.user if request.user.is_authenticated else None,
     )
-    return render(request, "shop/item_detail.html", {"item": item})
+    # Average score and number of ratings, calculated by the database
+    stats = item.ratings.aggregate(average=Avg("score"), count=Count("id"))
+    # The logged-in user's own rating, if they rated this item already
+    your_score = None
+    if request.user.is_authenticated:
+        your_rating = item.ratings.filter(user=request.user).first()
+        if your_rating:
+            your_score = your_rating.score
+    return render(request, "shop/item_detail.html", {
+        "item": item,
+        "average": stats["average"],
+        "count": stats["count"],
+        "your_score": your_score,
+        "stars": [1, 2, 3, 4, 5],
+    })
 
 def to_decimal(text):
     # Turns "150" into Decimal("150"). Returns None if the box was empty or not a number.
@@ -189,3 +204,30 @@ def order_detail(request, order_id):
     # user=request.user: someone else's order number gives 404, not their order
     order = get_object_or_404(Order, id=order_id, user=request.user)
     return render(request, "shop/order_detail.html", {"order": order})
+
+
+# ---------- Ratings (called by jQuery $.ajax, answers with JSON) ----------
+
+@require_POST
+def rate_item(request, item_id):
+    # JSON error instead of a redirect, because the page reads the answer with JavaScript
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Please log in to rate this item."}, status=403)
+
+    item = get_object_or_404(Item, id=item_id)
+    try:
+        score = int(request.POST.get("score", 0))
+    except ValueError:
+        score = 0
+    if score < 1 or score > 5:
+        return JsonResponse({"error": "The score must be from 1 to 5."}, status=400)
+
+    # Create the rating, or change it if this user already rated this item
+    Rating.objects.update_or_create(user=request.user, item=item, defaults={"score": score})
+
+    stats = item.ratings.aggregate(average=Avg("score"), count=Count("id"))
+    return JsonResponse({
+        "average": round(stats["average"], 1),
+        "count": stats["count"],
+        "your_score": score,
+    })

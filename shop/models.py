@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 
@@ -94,3 +95,23 @@ class OrderItem(models.Model):
 
     def __str__(self):
         return f"{self.quantity} x {self.name}"
+
+
+class Rating(models.Model):
+    """A user's 1-5 star rating of an item (one per user per item)."""
+    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="ratings")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    # Validators: the score must be between 1 and 5
+    score = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)],
+    )
+    rated_at = models.DateTimeField(auto_now=True)   # auto_now = updated on every save
+
+    class Meta:
+        # The database itself refuses a second rating by the same user for the same item
+        constraints = [
+            models.UniqueConstraint(fields=["user", "item"], name="one_rating_per_user_per_item"),
+        ]
+
+    def __str__(self):
+        return f"{self.user} gave {self.item} {self.score}/5"

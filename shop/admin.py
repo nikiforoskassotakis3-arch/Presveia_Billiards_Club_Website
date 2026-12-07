@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Category, Item, ItemView, SearchTerm, Order, OrderItem
+from .models import Category, Item, ItemView, SearchTerm, Order, OrderItem, Rating
 
 
 @admin.register(Category)
@@ -39,3 +39,9 @@ class OrderAdmin(admin.ModelAdmin):
     list_display = ("id", "user", "total", "created_at")
     list_filter = ("created_at",)
     inlines = [OrderItemInline]
+
+
+@admin.register(Rating)
+class RatingAdmin(admin.ModelAdmin):
+    list_display = ("item", "user", "score", "rated_at")
+    list_filter = ("score",)

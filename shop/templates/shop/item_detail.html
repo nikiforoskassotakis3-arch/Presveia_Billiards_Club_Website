@@ -32,6 +32,29 @@
       <h1 class="fw-bold">{{ item.name }}</h1>
       <p class="text-body-secondary mb-2">{{ item.brand }}</p>
       <p class="fs-3 fw-bold">€{{ item.price }}</p>
+
+      <!-- Average rating -->
+      <p class="mb-2">
+        <i class="bi bi-star-fill text-warning"></i>
+        <span id="rating-average">{% if average %}{{ average|floatformat:1 }}{% else %}-{% endif %}</span>/5
+        (<span id="rating-count">{{ count }}</span> ratings)
+      </p>
+
+      <!-- Star buttons: only for logged-in users -->
+      {% if user.is_authenticated %}
+        <div class="mb-3">
+          <span class="me-2">Your rating:</span>
+          {% for star in stars %}
+            <button type="button" class="btn btn-sm rate-btn {% if your_score and star <= your_score %}btn-warning{% else %}btn-outline-warning{% endif %}"
+                    data-score="{{ star }}" aria-label="Rate {{ star }} out of 5">
+              <i class="bi bi-star-fill"></i>
+            </button>
+          {% endfor %}
+          <div id="rating-message" class="small mt-1 text-body-secondary" aria-live="polite"></div>
+        </div>
+      {% else %}
+        <p class="small text-body-secondary"><a href="{% url 'login' %}?next={{ request.path }}">Log in</a> to rate this item.</p>
+      {% endif %}
       <!-- linebreaks: turns new lines in the description into paragraphs -->
       {{ item.description|linebreaks }}
       <!-- POST form: adds 1 of this item to the session cart -->
@@ -44,4 +67,40 @@
     </div>
   </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // $(function) = run when the page has loaded
+  $(function () {
+    $(".rate-btn").on("click", function () {
+      const score = $(this).data("score");   // 1-5, from data-score="..."
+
+      // Send the score to Django without reloading the page
+      $.ajax({
+        url: "{% url 'rate_item' item.id %}",
+        method: "POST",
+        data: {
+          score: score,
+          csrfmiddlewaretoken: "{{ csrf_token }}"   // Django refuses POSTs without it
+        },
+        success: function (data) {
+          // data is the JSON from the view
+          $("#rating-average").text(data.average.toFixed(1));
+          $("#rating-count").text(data.count);
+          $("#rating-message").text("Thanks! You gave " + data.your_score + "/5.");
+          // Fill the stars up to the chosen score
+          $(".rate-btn").each(function () {
+            const filled = $(this).data("score") <= data.your_score;
+            $(this).toggleClass("btn-warning", filled).toggleClass("btn-outline-warning", !filled);
+          });
+        },
+        error: function (xhr) {
+          const answer = xhr.responseJSON;
+          $("#rating-message").text(answer ? answer.error : "Something went wrong, please try again.");
+        }
+      });
+    });
+  });
+</script>
 {% endblock %}

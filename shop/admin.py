@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Category, Item, ItemView, SearchTerm
+from .models import Category, Item, ItemView, SearchTerm, Order, OrderItem
 
 
 @admin.register(Category)
@@ -26,3 +26,16 @@ class ItemViewAdmin(admin.ModelAdmin):
 class SearchTermAdmin(admin.ModelAdmin):
     list_display = ("term", "results", "user", "searched_at")
     search_fields = ("term",)
+
+
+class OrderItemInline(admin.TabularInline):
+    # Shows the lines of an order inside the order's admin page
+    model = OrderItem
+    extra = 0
+
+
+@admin.register(Order)
+class OrderAdmin(admin.ModelAdmin):
+    list_display = ("id", "user", "total", "created_at")
+    list_filter = ("created_at",)
+    inlines = [OrderItemInline]

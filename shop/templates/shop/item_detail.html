@@ -34,6 +34,13 @@
       <p class="fs-3 fw-bold">€{{ item.price }}</p>
       <!-- linebreaks: turns new lines in the description into paragraphs -->
       {{ item.description|linebreaks }}
+      <!-- POST form: adds 1 of this item to the session cart -->
+      <form method="post" action="{% url 'cart_add' item.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary btn-lg">
+          <i class="bi bi-cart-plus"></i> Add to cart
+        </button>
+      </form>
     </div>
   </div>
 </section>

@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+
+{% block title %}My orders – Presveia Billiards Club{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <h1 class="fw-bold mb-4">My orders</h1>
+
+  {% if orders %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Date</th>
+            <th>Total</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+          <tr>
+            <td>#{{ order.id }}</td>
+            <td>{{ order.created_at|date:"d/m/Y H:i" }}</td>
+            <td>€{{ order.total }}</td>
+            <td><a href="{% url 'order_detail' order.id %}" class="btn btn-outline-light btn-sm">View</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-body-secondary">You have no orders yet.</p>
+    <a href="{% url 'category_list' %}" class="btn btn-primary">Go to the shop</a>
+  {% endif %}
+</section>
+{% endblock %}

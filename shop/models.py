@@ -61,3 +61,36 @@ class SearchTerm(models.Model):
 
     def __str__(self):
         return self.term
+
+
+class Order(models.Model):
+    """One order, made at checkout from the session cart."""
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="orders",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+
+    class Meta:
+        ordering = ["-created_at"]   # newest order first
+
+    def __str__(self):
+        return f"Order #{self.id} by {self.user}"
+
+
+class OrderItem(models.Model):
+    """One line of an order: which item, how many, at what price."""
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="lines")
+    # SET_NULL: if the item is deleted from the shop later, the old order is kept
+    item = models.ForeignKey(Item, null=True, blank=True, on_delete=models.SET_NULL)
+    # Copies of the name and price at the moment of buying,
+    # so a later price change does not change old orders
+    name = models.CharField(max_length=200)
+    price = models.DecimalField(max_digits=8, decimal_places=2)
+    quantity = models.PositiveIntegerField(default=1)
+
+    def line_total(self):
+        return self.price * self.quantity
+
+    def __str__(self):
+        return f"{self.quantity} x {self.name}"

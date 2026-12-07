@@ -1,8 +1,12 @@
 from decimal import Decimal, InvalidOperation
 
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.db.models import Q
-from django.shortcuts import render, get_object_or_404
-from .models import Category, Item, ItemView, SearchTerm
+from django.shortcuts import render, get_object_or_404, redirect
+from django.views.decorators.http import require_POST
+from .models import Category, Item, ItemView, SearchTerm, Order, OrderItem
 
 
 def home(request):
@@ -82,3 +86,106 @@ def search(request):
         "min_price": request.GET.get("min_price", ""),
         "max_price": request.GET.get("max_price", ""),
     })
+
+
+# ---------- Cart (kept in the session, no database table) ----------
+
+def get_cart(request):
+    # The cart is a dictionary {"item id": quantity}, e.g. {"3": 2}
+    # Returns an empty cart {} if this visitor has none yet
+    return request.session.get("cart", {})
+
+
+@require_POST   # only POST allowed: changing the cart must come from a form with a CSRF token
+def cart_add(request, item_id):
+    item = get_object_or_404(Item, id=item_id)
+    cart = get_cart(request)
+    key = str(item.id)                     # session keys are text
+    cart[key] = cart.get(key, 0) + 1       # +1 if already there, otherwise starts at 1
+    request.session["cart"] = cart         # save it back so Django stores the change
+    messages.success(request, f"{item.name} added to your cart.")
+    return redirect("cart")
+
+
+@require_POST
+def cart_update(request, item_id):
+    cart = get_cart(request)
+    key = str(item_id)
+    # int() fails on text like "abc", so fall back to 1 instead of crashing
+    try:
+        quantity = int(request.POST.get("quantity", 1))
+    except ValueError:
+        quantity = 1
+    if key in cart:
+        if quantity > 0:
+            cart[key] = min(quantity, 99)  # max 99 of one item
+        else:
+            del cart[key]                  # 0 means remove it
+        request.session["cart"] = cart
+    return redirect("cart")
+
+
+@require_POST
+def cart_remove(request, item_id):
+    cart = get_cart(request)
+    cart.pop(str(item_id), None)           # None = no error if it wasn't in the cart
+    request.session["cart"] = cart
+    return redirect("cart")
+
+
+def cart_detail(request):
+    cart = get_cart(request)
+    # One query for all items in the cart (id__in = "id is one of these")
+    items = Item.objects.filter(id__in=cart.keys()).order_by("name")
+    lines = []
+    total = Decimal("0")
+    for item in items:
+        quantity = cart[str(item.id)]
+        line_total = item.price * quantity
+        total += line_total
+        lines.append({"item": item, "quantity": quantity, "line_total": line_total})
+    return render(request, "shop/cart.html", {"lines": lines, "total": total})
+
+
+# ---------- Checkout and orders ----------
+
+@login_required   # not logged in -> sent to the login page first
+@require_POST
+def checkout(request):
+    cart = get_cart(request)
+    items = Item.objects.filter(id__in=cart.keys())
+    if not items:
+        messages.warning(request, "Your cart is empty.")
+        return redirect("cart")
+
+    # atomic = all or nothing: if anything fails, no half-saved order is left
+    with transaction.atomic():
+        order = Order.objects.create(user=request.user)
+        total = Decimal("0")
+        for item in items:
+            quantity = cart[str(item.id)]
+            OrderItem.objects.create(
+                order=order, item=item,
+                name=item.name, price=item.price, quantity=quantity,
+            )
+            total += item.price * quantity
+        order.total = total
+        order.save()
+
+    request.session["cart"] = {}   # empty the cart
+    messages.success(request, f"Thank you! Order #{order.id} was placed.")
+    return redirect("order_detail", order_id=order.id)
+
+
+@login_required
+def order_list(request):
+    # Only this user's orders (related_name="orders" on Order.user)
+    orders = request.user.orders.all()
+    return render(request, "shop/order_list.html", {"orders": orders})
+
+
+@login_required
+def order_detail(request, order_id):
+    # user=request.user: someone else's order number gives 404, not their order
+    order = get_object_or_404(Order, id=order_id, user=request.user)
+    return render(request, "shop/order_detail.html", {"order": order})

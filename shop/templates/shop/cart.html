@@ -1,0 +1,75 @@
+{% extends "layout.html" %}
+
+{% block title %}Your cart – Presveia Billiards Club{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <h1 class="fw-bold mb-4">Your cart</h1>
+
+  {% if lines %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Price</th>
+            <th style="width: 12rem;">Quantity</th>
+            <th>Total</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for line in lines %}
+          <tr>
+            <td><a href="{% url 'item_detail' line.item.slug %}">{{ line.item.name }}</a></td>
+            <td>€{{ line.item.price }}</td>
+            <td>
+              <!-- Change quantity: 0 removes the item -->
+              <form method="post" action="{% url 'cart_update' line.item.id %}" class="d-flex gap-2">
+                {% csrf_token %}
+                <input type="number" name="quantity" value="{{ line.quantity }}" min="0" max="99"
+                       class="form-control form-control-sm" aria-label="Quantity of {{ line.item.name }}">
+                <button type="submit" class="btn btn-outline-light btn-sm">Update</button>
+              </form>
+            </td>
+            <td>€{{ line.line_total }}</td>
+            <td>
+              <form method="post" action="{% url 'cart_remove' line.item.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Remove {{ line.item.name }}">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th colspan="3" class="text-end">Total</th>
+            <th>€{{ total }}</th>
+            <th></th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="d-flex justify-content-between">
+      <a href="{% url 'category_list' %}" class="btn btn-outline-light">Continue shopping</a>
+      {% if user.is_authenticated %}
+        <!-- POST form: turns the cart into an order -->
+        <form method="post" action="{% url 'checkout' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary">Checkout</button>
+        </form>
+      {% else %}
+        <!-- next= brings the user back to the cart after logging in -->
+        <a href="{% url 'login' %}?next={% url 'cart' %}" class="btn btn-primary">Log in to checkout</a>
+      {% endif %}
+    </div>
+  {% else %}
+    <p class="text-body-secondary">Your cart is empty.</p>
+    <a href="{% url 'category_list' %}" class="btn btn-primary">Go to the shop</a>
+  {% endif %}
+</section>
+{% endblock %}

@@ -8,4 +8,13 @@ urlpatterns = [
     # <slug:slug> takes the readable name from the address and gives it to the view as slug
     path("shop/category/<slug:slug>/", views.category_detail, name="category_detail"),
     path("shop/item/<slug:slug>/", views.item_detail, name="item_detail"),
+    # Cart: <int:item_id> only accepts numbers
+    path("cart/", views.cart_detail, name="cart"),
+    path("cart/add/<int:item_id>/", views.cart_add, name="cart_add"),
+    path("cart/update/<int:item_id>/", views.cart_update, name="cart_update"),
+    path("cart/remove/<int:item_id>/", views.cart_remove, name="cart_remove"),
+    # Checkout and order history
+    path("checkout/", views.checkout, name="checkout"),
+    path("orders/", views.order_list, name="order_list"),
+    path("orders/<int:order_id>/", views.order_detail, name="order_detail"),
 ]

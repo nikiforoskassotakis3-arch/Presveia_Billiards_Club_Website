@@ -13,8 +13,12 @@
     <div class="col-6 col-md"><div class="card text-center"><div class="card-body"><div class="h3 mb-0">{{ search_count }}</div><small>Searches</small></div></div></div>
     <div class="col-6 col-md"><div class="card text-center"><div class="card-body"><div class="h3 mb-0">{{ user_count }}</div><small>Users</small></div></div></div>
   </div>
-  {% if is_admin_user %}
-    <a href="{% url 'user_list' %}" class="btn btn-outline-light mt-4">Manage users</a>
-  {% endif %}
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <a href="{% url 'manage_items' %}" class="btn btn-outline-light">Manage products</a>
+    <a href="{% url 'manage_categories' %}" class="btn btn-outline-light">Manage categories</a>
+    {% if is_admin_user %}
+      <a href="{% url 'user_list' %}" class="btn btn-outline-light">Manage users</a>
+    {% endif %}
+  </div>
 </section>
 {% endblock %}

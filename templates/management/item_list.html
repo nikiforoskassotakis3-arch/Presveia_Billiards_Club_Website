@@ -1,0 +1,46 @@
+{% extends "layout.html" %}
+
+{% block title %}Products – Management{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Management</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Products</li>
+    </ol>
+  </nav>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="fw-bold mb-0">Products</h1>
+    <a href="{% url 'manage_item_add' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add product</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr><th>Photo</th><th>Name</th><th>Brand</th><th>Category</th><th>Price</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td>
+              {% if item.image %}
+                <img src="{{ item.image.url }}" alt="{{ item.name }}" width="48" height="48" class="rounded object-fit-cover">
+              {% endif %}
+            </td>
+            <td><a href="{% url 'item_detail' item.slug %}">{{ item.name }}</a></td>
+            <td>{{ item.brand }}</td>
+            <td>{{ item.category }}</td>
+            <td>€{{ item.price }}</td>
+            <td class="text-end text-nowrap">
+              <a href="{% url 'manage_item_edit' item.id %}" class="btn btn-outline-light btn-sm">Edit</a>
+              <a href="{% url 'manage_item_delete' item.id %}" class="btn btn-outline-danger btn-sm">Delete</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-body-secondary">No products yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

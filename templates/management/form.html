@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ title }} – Management{% endblock %}
+
+{% block content %}
+<section class="container py-5" style="max-width: 640px;">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Management</a></li>
+      <li class="breadcrumb-item"><a href="{{ back_url }}">{{ section }}</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
+    </ol>
+  </nav>
+  <h1 class="fw-bold mb-4">{{ title }}</h1>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% include "accounts/form_fields.html" %}
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a href="{{ back_url }}" class="btn btn-outline-light">Cancel</a>
+  </form>
+</section>
+{% endblock %}

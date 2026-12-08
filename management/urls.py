@@ -15,4 +15,6 @@ urlpatterns = [
     path("categories/add/", views.category_form, name="manage_category_add"),
     path("categories/<int:category_id>/edit/", views.category_form, name="manage_category_edit"),
     path("categories/<int:category_id>/delete/", views.category_delete, name="manage_category_delete"),
+    path("analytics/", views.analytics, name="analytics"),
+    path("analytics/data/", views.analytics_data, name="analytics_data"),
 ]

@@ -1,0 +1,110 @@
+{% extends "layout.html" %}
+
+{% block title %}Analytics – Management{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Management</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Analytics</li>
+    </ol>
+  </nav>
+  <h1 class="fw-bold mb-4">Analytics</h1>
+
+  <form id="filters" class="row g-3 align-items-end mb-4">
+    <div class="col-sm-6 col-lg-3">
+      <label for="start" class="form-label">From</label>
+      <input type="date" id="start" name="start" class="form-control" value="{{ start|date:'Y-m-d' }}">
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <label for="end" class="form-label">To</label>
+      <input type="date" id="end" name="end" class="form-control" value="{{ end|date:'Y-m-d' }}">
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <label for="category" class="form-label">Category</label>
+      <select id="category" name="category" class="form-select">
+        <option value="">All categories</option>
+        {% for category in categories %}
+          <option value="{{ category.id }}">{{ category.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <button type="submit" class="btn btn-primary w-100">Apply</button>
+    </div>
+  </form>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6">
+      <div class="card text-center"><div class="card-body">
+        <div class="h3 mb-0" id="total-orders">-</div><small>Orders</small>
+      </div></div>
+    </div>
+    <div class="col-6">
+      <div class="card text-center"><div class="card-body">
+        <div class="h3 mb-0" id="total-revenue">-</div><small>Revenue</small>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6"><div class="card"><div class="card-body">
+      <h2 class="h6 fw-bold">Revenue per day</h2>
+      <canvas id="revenueChart" aria-label="Revenue per day chart" role="img"></canvas>
+    </div></div></div>
+    <div class="col-lg-6"><div class="card"><div class="card-body">
+      <h2 class="h6 fw-bold">Top 5 best-selling items</h2>
+      <canvas id="sellersChart" aria-label="Best-selling items chart" role="img"></canvas>
+    </div></div></div>
+    <div class="col-lg-6"><div class="card"><div class="card-body">
+      <h2 class="h6 fw-bold">Top 5 highest-rated items</h2>
+      <canvas id="ratedChart" aria-label="Highest-rated items chart" role="img"></canvas>
+    </div></div></div>
+    <div class="col-lg-6"><div class="card"><div class="card-body">
+      <h2 class="h6 fw-bold">Most viewed categories</h2>
+      <canvas id="categoriesChart" aria-label="Most viewed categories chart" role="img"></canvas>
+    </div></div></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  $(function () {
+    const charts = {};
+
+    // Draw a chart, or replace the old one after filtering
+    function draw(id, type, labels, values, label) {
+      if (charts[id]) {
+        charts[id].destroy();
+      }
+      charts[id] = new Chart(document.getElementById(id), {
+        type: type,
+        data: { labels: labels, datasets: [{ label: label, data: values }] },
+        options: { indexAxis: type === "bar" && id !== "revenueChart" ? "y" : "x" }
+      });
+    }
+
+    function load() {
+      // Ask Django for the JSON, sending the filter values
+      $.getJSON("{% url 'analytics_data' %}", $("#filters").serialize(), function (data) {
+        $("#total-orders").text(data.orders);
+        $("#total-revenue").text("€" + data.revenue.toFixed(2));
+        draw("revenueChart", "line", data.days, data.revenue_per_day, "Revenue (€)");
+        draw("sellersChart", "bar", data.best_sellers.labels, data.best_sellers.values, "Pieces sold");
+        draw("ratedChart", "bar", data.top_rated.labels, data.top_rated.values, "Average stars");
+        draw("categoriesChart", "bar", data.top_categories.labels, data.top_categories.values, "Views");
+      });
+    }
+
+    $("#filters").on("submit", function (event) {
+      event.preventDefault();   // stay on the page, just reload the charts
+      load();
+    });
+
+    load();
+  });
+</script>
+{% endblock %}

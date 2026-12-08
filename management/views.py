@@ -1,14 +1,19 @@
+from datetime import date, timedelta
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
-from django.db.models import Count, ProtectedError
+from django.db.models import Avg, Count, F, ProtectedError, Q, Sum
+from django.db.models.functions import TruncDate
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.text import slugify
 
 from accounts.roles import is_admin, is_power_user, role_name, set_role
-from shop.models import Category, Item, ItemView, SearchTerm
+from shop.models import Category, Item, ItemView, OrderItem, SearchTerm
 from .forms import CategoryForm, ItemForm, UserCreateForm, UserEditForm
 
 
@@ -182,4 +187,77 @@ def user_delete(request, user_id):
         "object": delete_user,
         "section": "Users",
         "back_url": reverse("user_list"),
+    })
+
+
+# Analytics dashboard (admins only)
+
+def read_date(text, default):
+    try:
+        return date.fromisoformat(text)
+    except (TypeError, ValueError):
+        return default
+
+
+@login_required
+def analytics(request):
+    check_admin(request)
+    today = timezone.localdate()
+    return render(request, "management/analytics.html", {
+        "categories": Category.objects.filter(parent__isnull=True).order_by("name"),
+        "start": today - timedelta(days=29),
+        "end": today,
+    })
+
+
+@login_required
+def analytics_data(request):
+    check_admin(request)
+    today = timezone.localdate()
+    start = read_date(request.GET.get("start"), today - timedelta(days=29))
+    end = read_date(request.GET.get("end"), today)
+    category_id = request.GET.get("category", "")
+
+    # Order lines, views and ratings inside the chosen dates
+    lines = OrderItem.objects.filter(order__created_at__date__range=(start, end))
+    views = ItemView.objects.filter(viewed_at__date__range=(start, end))
+    items = Item.objects.filter(ratings__rated_at__date__range=(start, end))
+
+    # Category filter: the category itself or its sub-categories
+    if category_id.isdigit():
+        lines = lines.filter(Q(item__category_id=category_id) | Q(item__category__parent_id=category_id))
+        views = views.filter(Q(item__category_id=category_id) | Q(item__category__parent_id=category_id))
+        items = items.filter(Q(category_id=category_id) | Q(category__parent_id=category_id))
+
+    line_total = F("price") * F("quantity")
+
+    # 1. Total orders and revenue
+    totals = lines.aggregate(orders=Count("order", distinct=True), revenue=Sum(line_total))
+
+    # 1b. Revenue per day (database groups the lines by day)
+    per_day = (
+        lines.annotate(day=TruncDate("order__created_at"))
+        .values("day")
+        .annotate(revenue=Sum(line_total))
+    )
+    revenue_by_day = {row["day"]: float(row["revenue"]) for row in per_day}
+    days = [start + timedelta(days=n) for n in range((end - start).days + 1)]
+
+    # 2. Top 5 best-selling items
+    best_sellers = lines.values("name").annotate(sold=Sum("quantity")).order_by("-sold")[:5]
+
+    # 3. Top 5 highest-rated items
+    top_rated = items.annotate(average=Avg("ratings__score")).order_by("-average", "name")[:5]
+
+    # 4. Most viewed categories
+    top_categories = views.values("item__category__name").annotate(total=Count("id")).order_by("-total")[:5]
+
+    return JsonResponse({
+        "orders": totals["orders"],
+        "revenue": float(totals["revenue"] or 0),
+        "days": [d.strftime("%d/%m") for d in days],
+        "revenue_per_day": [revenue_by_day.get(d, 0) for d in days],
+        "best_sellers": {"labels": [r["name"] for r in best_sellers], "values": [r["sold"] for r in best_sellers]},
+        "top_rated": {"labels": [i.name for i in top_rated], "values": [round(i.average, 1) for i in top_rated]},
+        "top_categories": {"labels": [r["item__category__name"] for r in top_categories], "values": [r["total"] for r in top_categories]},
     })

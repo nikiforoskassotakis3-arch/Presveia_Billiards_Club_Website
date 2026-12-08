@@ -3,7 +3,7 @@
 {% block title %}My profile – Presveia Billiards Club{% endblock %}
 
 {% block content %}
-<section class="container py-5" style="max-width: 600px;">
+<section class="container py-5">
   <h1 class="fw-bold mb-4">My profile</h1>
   <div class="card">
     <div class="card-body">
@@ -22,5 +22,59 @@
     </div>
   </div>
   <a href="{% url 'profile_edit' %}" class="btn btn-primary mt-3">Edit profile</a>
+
+  <h2 class="h4 fw-bold mt-5 mb-3">My recent activity</h2>
+  <div class="row g-4">
+
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h3 class="h6 fw-bold"><i class="bi bi-eye"></i> Recently viewed</h3>
+          <ul class="list-unstyled mb-0">
+            {% for view in recent_views %}
+              <li><a href="{% url 'item_detail' view.item.slug %}">{{ view.item.name }}</a>
+                <small class="text-body-secondary">{{ view.viewed_at|date:"d/m H:i" }}</small></li>
+            {% empty %}
+              <li class="text-body-secondary">No views yet.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h3 class="h6 fw-bold"><i class="bi bi-star"></i> My ratings</h3>
+          <ul class="list-unstyled mb-0">
+            {% for rating in recent_ratings %}
+              <li><a href="{% url 'item_detail' rating.item.slug %}">{{ rating.item.name }}</a>
+                <small class="text-warning">{{ rating.score }}/5</small></li>
+            {% empty %}
+              <li class="text-body-secondary">No ratings yet.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h3 class="h6 fw-bold"><i class="bi bi-bag"></i> My orders</h3>
+          <ul class="list-unstyled mb-0">
+            {% for order in recent_orders %}
+              <li><a href="{% url 'order_detail' order.id %}">Order #{{ order.id }}</a>
+                <small class="text-body-secondary">{{ order.created_at|date:"d/m/Y" }} · €{{ order.total }}</small></li>
+            {% empty %}
+              <li class="text-body-secondary">No orders yet.</li>
+            {% endfor %}
+          </ul>
+          <a href="{% url 'order_list' %}" class="small">All orders</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
 </section>
 {% endblock %}

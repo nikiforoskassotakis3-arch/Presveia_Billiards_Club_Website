@@ -29,7 +29,10 @@ SECRET_KEY = os.environ["SECRET_KEY"]
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get("DEBUG", "False") == "True"
 
-ALLOWED_HOSTS = []
+# Comma-separated list in .env, e.g. presveia.pythonanywhere.com
+ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
+# Sites allowed to send POST forms over HTTPS, e.g. https://presveia.pythonanywhere.com
+CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",") if o]
 
 
 # Application definition
@@ -126,6 +129,8 @@ USE_TZ = True
 STATIC_URL = 'static/'
 # Where Django finds our CSS and images during development
 STATICFILES_DIRS = [BASE_DIR / "static"]
+# collectstatic copies all static files here for the real web server
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Uploaded files (product images): where they are saved and their web address
 MEDIA_ROOT = BASE_DIR / "media"
@@ -140,3 +145,11 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "home"
+
+# Extra security for the live site (only when DEBUG is off)
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")   # the host tells Django the visit was HTTPS
+    SECURE_SSL_REDIRECT = True       # http:// -> https://
+    SESSION_COOKIE_SECURE = True     # login cookie only sent over HTTPS
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 3600       # browser remembers to use HTTPS for 1 hour

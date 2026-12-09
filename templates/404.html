@@ -1,0 +1,13 @@
+{% extends "layout.html" %}
+
+{% block title %}Page not found – Presveia Billiards Club{% endblock %}
+
+{% block content %}
+<section class="container py-5 text-center">
+  <p class="display-1 fw-bold mb-0">404</p>
+  <h1 class="h3 fw-bold mb-3">That shot missed the pocket</h1>
+  <p class="text-body-secondary mb-4">The page you are looking for does not exist or was moved.</p>
+  <a href="{% url 'home' %}" class="btn btn-primary me-2">Back to home</a>
+  <a href="{% url 'category_list' %}" class="btn btn-outline-light">Go to the shop</a>
+</section>
+{% endblock %}

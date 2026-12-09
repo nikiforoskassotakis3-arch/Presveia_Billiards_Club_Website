@@ -115,3 +115,36 @@ class Rating(models.Model):
 
     def __str__(self):
         return f"{self.user} gave {self.item} {self.score}/5"
+
+
+class Tournament(models.Model):
+    """A club tournament that members can sign up for."""
+    name = models.CharField(max_length=200)
+    date = models.DateTimeField()
+    entry_fee = models.DecimalField(max_digits=6, decimal_places=2, default=0)
+    max_players = models.PositiveIntegerField(default=16)
+    description = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["date"]   # soonest first
+
+    def __str__(self):
+        return self.name
+
+
+class TournamentEntry(models.Model):
+    """One user signed up for one tournament."""
+    tournament = models.ForeignKey(Tournament, on_delete=models.CASCADE, related_name="entries")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="tournament_entries",
+    )
+    joined_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        # The database refuses a second sign-up by the same user for the same tournament
+        constraints = [
+            models.UniqueConstraint(fields=["user", "tournament"], name="one_entry_per_user_per_tournament"),
+        ]
+
+    def __str__(self):
+        return f"{self.user} in {self.tournament}"

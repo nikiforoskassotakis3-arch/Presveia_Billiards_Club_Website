@@ -13,8 +13,8 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from accounts.roles import is_admin, is_power_user, role_name, set_role
-from shop.models import Category, Item, ItemView, OrderItem, SearchTerm
-from .forms import CategoryForm, ItemForm, UserCreateForm, UserEditForm
+from shop.models import Category, Item, ItemView, OrderItem, SearchTerm, Tournament
+from .forms import CategoryForm, ItemForm, TournamentForm, UserCreateForm, UserEditForm
 
 
 @login_required          #  check if logged, If not go to login page
@@ -187,6 +187,45 @@ def user_delete(request, user_id):
         "object": delete_user,
         "section": "Users",
         "back_url": reverse("user_list"),
+    })
+
+
+@login_required
+def tournament_manage_list(request):
+    check_power_user(request)
+    tournaments = Tournament.objects.annotate(players=Count("entries")).order_by("-date")
+    return render(request, "management/tournament_list.html", {"tournaments": tournaments})
+
+
+@login_required
+def tournament_form(request, tournament_id=None):
+    check_power_user(request)
+    tournament = get_object_or_404(Tournament, id=tournament_id) if tournament_id else None
+    form = TournamentForm(request.POST or None, instance=tournament)
+    if request.method == "POST" and form.is_valid():
+        tournament = form.save()
+        messages.success(request, f"{tournament.name} was saved.")
+        return redirect("manage_tournaments")
+    return render(request, "management/form.html", {
+        "form": form,
+        "title": "Edit tournament" if tournament_id else "Add tournament",
+        "section": "Tournaments",
+        "back_url": reverse("manage_tournaments"),
+    })
+
+
+@login_required
+def tournament_delete(request, tournament_id):
+    check_power_user(request)
+    tournament = get_object_or_404(Tournament, id=tournament_id)
+    if request.method == "POST":
+        tournament.delete()
+        messages.success(request, f"{tournament.name} was deleted.")
+        return redirect("manage_tournaments")
+    return render(request, "management/confirm_delete.html", {
+        "object": tournament,
+        "section": "Tournaments",
+        "back_url": reverse("manage_tournaments"),
     })
 
 

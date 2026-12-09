@@ -6,8 +6,9 @@ from django.db import transaction
 from django.db.models import Avg, Count, F, Q
 from django.http import JsonResponse
 from django.shortcuts import render, get_object_or_404, redirect
+from django.utils import timezone
 from django.views.decorators.http import require_POST
-from .models import Category, Item, ItemView, SearchTerm, Order, OrderItem, Rating
+from .models import Category, Item, ItemView, SearchTerm, Order, OrderItem, Rating, Tournament, TournamentEntry
 
 
 def recommend_items(user, limit=4):
@@ -255,3 +256,44 @@ def rate_item(request, item_id):
         "count": stats["count"],
         "your_score": score,
     })
+
+
+# ---------- Tournaments ----------
+
+def tournament_list(request):
+    # Upcoming only; the database counts players and spots left for each one
+    tournaments = (
+        Tournament.objects.filter(date__gte=timezone.now())
+        .annotate(players=Count("entries"))
+        .annotate(spots_left=F("max_players") - F("players"))
+    )
+    joined_ids = []
+    if request.user.is_authenticated:
+        joined_ids = list(request.user.tournament_entries.values_list("tournament_id", flat=True))
+    return render(request, "shop/tournament_list.html", {
+        "tournaments": tournaments,
+        "joined_ids": joined_ids,
+    })
+
+
+@login_required
+@require_POST
+def tournament_join(request, tournament_id):
+    tournament = get_object_or_404(Tournament, id=tournament_id, date__gte=timezone.now())
+    if tournament.entries.filter(user=request.user).exists():
+        messages.info(request, f"You are already signed up for {tournament.name}.")
+    elif tournament.entries.count() >= tournament.max_players:
+        messages.error(request, f"Sorry, {tournament.name} is full.")
+    else:
+        TournamentEntry.objects.create(tournament=tournament, user=request.user)
+        messages.success(request, f"You are signed up for {tournament.name}. See you at the table!")
+    return redirect("tournament_list")
+
+
+@login_required
+@require_POST
+def tournament_leave(request, tournament_id):
+    # filter(user=request.user): you can only remove your own entry
+    TournamentEntry.objects.filter(tournament_id=tournament_id, user=request.user).delete()
+    messages.success(request, "Your sign-up was cancelled.")
+    return redirect("tournament_list")

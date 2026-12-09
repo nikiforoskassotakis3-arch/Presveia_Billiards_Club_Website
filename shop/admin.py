@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Category, Item, ItemView, SearchTerm, Order, OrderItem, Rating
+from .models import Category, Item, ItemView, SearchTerm, Order, OrderItem, Rating, Tournament, TournamentEntry
 
 
 @admin.register(Category)
@@ -45,3 +45,11 @@ class OrderAdmin(admin.ModelAdmin):
 class RatingAdmin(admin.ModelAdmin):
     list_display = ("item", "user", "score", "rated_at")
     list_filter = ("score",)
+
+
+@admin.register(Tournament)
+class TournamentAdmin(admin.ModelAdmin):
+    list_display = ("name", "date", "entry_fee", "max_players")
+
+
+admin.site.register(TournamentEntry)

@@ -10,6 +10,9 @@ urlpatterns = [
     path("shop/item/<slug:slug>/", views.item_detail, name="item_detail"),
     path("shop/item/<int:item_id>/rate/", views.rate_item, name="rate_item"),
     # Cart: <int:item_id> only accepts numbers
+    path("tournaments/", views.tournament_list, name="tournament_list"),
+    path("tournaments/<int:tournament_id>/join/", views.tournament_join, name="tournament_join"),
+    path("tournaments/<int:tournament_id>/leave/", views.tournament_leave, name="tournament_leave"),
     path("cart/", views.cart_detail, name="cart"),
     path("cart/add/<int:item_id>/", views.cart_add, name="cart_add"),
     path("cart/update/<int:item_id>/", views.cart_update, name="cart_update"),

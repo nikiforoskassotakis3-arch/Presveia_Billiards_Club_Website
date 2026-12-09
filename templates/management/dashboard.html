@@ -16,6 +16,7 @@
   <div class="d-flex flex-wrap gap-2 mt-4">
     <a href="{% url 'manage_items' %}" class="btn btn-outline-light">Manage products</a>
     <a href="{% url 'manage_categories' %}" class="btn btn-outline-light">Manage categories</a>
+    <a href="{% url 'manage_tournaments' %}" class="btn btn-outline-light">Manage tournaments</a>
     {% if is_admin_user %}
       <a href="{% url 'user_list' %}" class="btn btn-outline-light">Manage users</a>
       <a href="{% url 'analytics' %}" class="btn btn-outline-light">Analytics</a>

@@ -4,7 +4,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 
 from accounts.roles import role_code
-from shop.models import Category, Item
+from shop.models import Category, Item, Tournament
 
 ROLE_CHOICES = [("user", "User"), ("power", "Power User"), ("admin", "Admin")]
 
@@ -87,3 +87,15 @@ class UserEditForm(UserRoleMixin, forms.ModelForm):
     def __init__(self, *args, current_user=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.setup_role(current_user)
+
+
+class TournamentForm(forms.ModelForm):
+    class Meta:
+        model = Tournament
+        fields = ("name", "date", "entry_fee", "max_players", "description")
+        # type="datetime-local" shows the browser's date + time picker
+        widgets = {"date": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M")}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        add_bootstrap(self)

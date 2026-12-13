@@ -107,8 +107,8 @@ html {
   background-color: #fff;
 }
 
-/* ---------- Logo: an 8 ball ---------- */
-.eight-ball {
+/* ---------- Logo: a 9 ball ---------- */
+.nine-ball {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -116,10 +116,11 @@ html {
   height: 1.5rem;
   margin-right: 0.3rem;
   border-radius: 50%;
-  border: 1px solid #555;                                        /* shows the ball on the black navbar */
-  background: radial-gradient(circle at 35% 30%, #666, #000 60%); /* shine, like a real ball */
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.6), transparent 45%), /* shine */
+    linear-gradient(#fff 22%, #f5c518 22%, #f5c518 78%, #fff 78%);                  /* yellow stripe */
 }
-.eight-ball span {
+.nine-ball span {
   display: flex;
   align-items: center;
   justify-content: center;

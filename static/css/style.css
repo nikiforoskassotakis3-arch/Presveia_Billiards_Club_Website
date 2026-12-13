@@ -13,8 +13,28 @@ html {
   --club-black: #0e1013;   /* page background: the club with the lights low */
 }
 
-body {
+[data-bs-theme="dark"] body {
   background-color: var(--club-black);
+}
+
+/* ---------- Light mode ---------- */
+[data-bs-theme="light"] body {
+  background-color: #f4f5f7;
+}
+/* White buttons and links are made for the dark page:
+   on the light page show them dark so they can be read */
+[data-bs-theme="light"] main .btn-outline-light {
+  --bs-btn-color: #212529;
+  --bs-btn-border-color: #212529;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #212529;
+  --bs-btn-hover-border-color: #212529;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #212529;
+  --bs-btn-active-border-color: #212529;
+}
+[data-bs-theme="light"] main .link-light {
+  color: var(--bs-emphasis-color) !important;
 }
 
 /* A soft circle of warm light at the top of a section, like a table lamp. */
@@ -85,4 +105,30 @@ body {
 }
 #clubCarousel .carousel-indicators [data-bs-target] {
   background-color: #fff;
+}
+
+/* ---------- Logo: an 8 ball ---------- */
+.eight-ball {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: 0.3rem;
+  border-radius: 50%;
+  border: 1px solid #555;                                        /* shows the ball on the black navbar */
+  background: radial-gradient(circle at 35% 30%, #666, #000 60%); /* shine, like a real ball */
+}
+.eight-ball span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  background-color: #fff;
+  color: #000;
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 1;
 }

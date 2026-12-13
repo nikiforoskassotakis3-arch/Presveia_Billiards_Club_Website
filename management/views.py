@@ -157,8 +157,13 @@ def category_delete(request, category_id):
 def user_form(request, user_id=None):
     check_admin(request)
     edit_user = get_object_or_404(User, id=user_id) if user_id else None
-    form_class = UserEditForm if edit_user else UserCreateForm
-    form = form_class(request.POST or None, instance=edit_user, current_user=request.user)
+    if edit_user:
+        form = UserEditForm(request.POST or None, instance=edit_user)
+        if edit_user == request.user:
+            form.fields["role"].disabled = True
+            form.fields["role"].help_text = "You cannot change your own role."
+    else:
+        form = UserCreateForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         saved_user = form.save()
         set_role(saved_user, form.cleaned_data["role"])

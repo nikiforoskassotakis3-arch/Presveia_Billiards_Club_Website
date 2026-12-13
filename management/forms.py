@@ -2,6 +2,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
+from django.utils import timezone
 
 from accounts.roles import role_code
 from shop.models import Category, Item, Tournament
@@ -48,45 +49,44 @@ class CategoryForm(forms.ModelForm):
         add_bootstrap(self)
 
 
-class UserRoleMixin:
-    def setup_role(self, current_user):
-        if self.instance.pk:
-            self.fields["role"].initial = role_code(self.instance)
-            if self.instance.pk == current_user.pk:
-                self.fields["role"].disabled = True
-                self.fields["role"].help_text = "You cannot change your own role."
+def check_email_free(email, user_id=None):
+    email = email.lower()
+    if User.objects.filter(email__iexact=email).exclude(pk=user_id).exists():
+        raise forms.ValidationError("An account with this email already exists.")
+    return email
+
+
+class UserCreateForm(UserCreationForm):
+    role = forms.ChoiceField(choices=ROLE_CHOICES)
+
+    class Meta:
+        model = User
+        fields = ("username", "email", "first_name", "last_name")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         self.fields["email"].required = True
         add_bootstrap(self)
 
     def clean_email(self):
-        email = self.cleaned_data["email"].lower()
-        if User.objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists():
-            raise forms.ValidationError("An account with this email already exists.")
-        return email
+        return check_email_free(self.cleaned_data["email"])
 
 
-class UserCreateForm(UserRoleMixin, UserCreationForm):
+class UserEditForm(forms.ModelForm):
     role = forms.ChoiceField(choices=ROLE_CHOICES)
 
     class Meta:
         model = User
         fields = ("username", "email", "first_name", "last_name")
 
-    def __init__(self, *args, current_user=None, **kwargs):
+    def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.setup_role(current_user)
+        self.fields["role"].initial = role_code(self.instance)
+        self.fields["email"].required = True
+        add_bootstrap(self)
 
-
-class UserEditForm(UserRoleMixin, forms.ModelForm):
-    role = forms.ChoiceField(choices=ROLE_CHOICES)
-
-    class Meta:
-        model = User
-        fields = ("username", "email", "first_name", "last_name")
-
-    def __init__(self, *args, current_user=None, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.setup_role(current_user)
+    def clean_email(self):
+        return check_email_free(self.cleaned_data["email"], self.instance.pk)
 
 
 class TournamentForm(forms.ModelForm):
@@ -98,4 +98,13 @@ class TournamentForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        # min = now, so the picker greys out past dates
+        self.fields["date"].widget.attrs["min"] = timezone.localtime().strftime("%Y-%m-%dT%H:%M")
         add_bootstrap(self)
+
+    def clean_date(self):
+        # Checked on the server too, because the picker alone can be bypassed
+        date = self.cleaned_data["date"]
+        if date < timezone.now():
+            raise forms.ValidationError("The tournament date must be in the future.")
+        return date

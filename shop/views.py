@@ -2,8 +2,7 @@ from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db import transaction
-from django.db.models import Avg, Count, F, Q
+from django.db.models import Avg, Count, Q
 from django.http import JsonResponse
 from django.shortcuts import render, get_object_or_404, redirect
 from django.utils import timezone
@@ -27,7 +26,7 @@ def recommend_items(user, limit=4):
         Item.objects.filter(category_id__in=category_ids)
         .exclude(id__in=viewed_ids)
         .annotate(avg_rating=Avg("ratings__score"), view_count=Count("views", distinct=True))
-        .order_by(F("avg_rating").desc(nulls_last=True), "-view_count", "name")
+        .order_by("-avg_rating", "-view_count", "name")
     )
     return items[:limit]
 
@@ -198,19 +197,17 @@ def checkout(request):
         messages.warning(request, "Your cart is empty.")
         return redirect("cart")
 
-    # atomic = all or nothing: if anything fails, no half-saved order is left
-    with transaction.atomic():
-        order = Order.objects.create(user=request.user)
-        total = Decimal("0")
-        for item in items:
-            quantity = cart[str(item.id)]
-            OrderItem.objects.create(
-                order=order, item=item,
-                name=item.name, price=item.price, quantity=quantity,
-            )
-            total += item.price * quantity
-        order.total = total
-        order.save()
+    order = Order.objects.create(user=request.user)
+    total = Decimal("0")
+    for item in items:
+        quantity = cart[str(item.id)]
+        OrderItem.objects.create(
+            order=order, item=item,
+            name=item.name, price=item.price, quantity=quantity,
+        )
+        total += item.price * quantity
+    order.total = total
+    order.save()
 
     request.session["cart"] = {}   # empty the cart
     messages.success(request, f"Thank you! Order #{order.id} was placed.")
@@ -261,12 +258,10 @@ def rate_item(request, item_id):
 # ---------- Tournaments ----------
 
 def tournament_list(request):
-    # Upcoming only; the database counts players and spots left for each one
-    tournaments = (
-        Tournament.objects.filter(date__gte=timezone.now())
-        .annotate(players=Count("entries"))
-        .annotate(spots_left=F("max_players") - F("players"))
-    )
+    # Upcoming only; the database counts the players of each one
+    tournaments = Tournament.objects.filter(date__gte=timezone.now()).annotate(players=Count("entries"))
+    for tournament in tournaments:
+        tournament.spots_left = tournament.max_players - tournament.players
     joined_ids = []
     if request.user.is_authenticated:
         joined_ids = list(request.user.tournament_entries.values_list("tournament_id", flat=True))

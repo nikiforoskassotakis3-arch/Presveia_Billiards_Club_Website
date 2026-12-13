@@ -109,27 +109,7 @@ html {
 
 /* ---------- Logo: a 9 ball ---------- */
 .nine-ball {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  margin-right: 0.3rem;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.6), transparent 45%), /* shine */
-    linear-gradient(#fff 22%, #f5c518 22%, #f5c518 78%, #fff 78%);                  /* yellow stripe */
-}
-.nine-ball span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 0.85rem;
-  height: 0.85rem;
-  border-radius: 50%;
-  background-color: #fff;
-  color: #000;
-  font-size: 0.6rem;
-  font-weight: 700;
-  line-height: 1;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-right: 0.4rem;
 }
